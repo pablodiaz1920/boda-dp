@@ -1,6 +1,10 @@
 @import "tailwindcss";
 
 html {
+  /* Evita el espacio en blanco a la derecha en móvil: las tarjetas que entran
+     desde un lado (animaciones) empiezan fuera de pantalla y ensanchaban la página */
+  overflow-x: hidden;
+  overflow-x: clip;
   scroll-behavior: smooth;
   /* Los anclajes (#rsvp, #galeria...) no quedan escondidos bajo el menú fijo */
   scroll-padding-top: 4.5rem;
@@ -222,3 +226,8 @@ body::after {
 .ornament { display: flex; align-items: center; justify-content: center; gap: 0.75rem; color: var(--color-wedding-gold); }
 .ornament::before, .ornament::after { content: ""; height: 1px; width: 4rem; background: linear-gradient(90deg, transparent, currentColor); }
 .ornament::after { transform: scaleX(-1); }
+
+body {
+  overflow-x: hidden;
+  overflow-x: clip;
+}
