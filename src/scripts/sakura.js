@@ -5,15 +5,15 @@ if (canvas && !reduceMotion) startSakura(canvas);
 function startSakura(canvas) {
 
 const ctx = canvas.getContext('2d');
-let width = canvas.width = window.innerWidth;
+let width = canvas.width = document.documentElement.clientWidth;
 let height = canvas.height = window.innerHeight;
 
 window.addEventListener('resize', () => {
-  width = canvas.width = window.innerWidth;
+  width = canvas.width = document.documentElement.clientWidth;
   height = canvas.height = window.innerHeight;
 });
 
-const petalCount = window.innerWidth < 768 ? 16 : 28;
+const petalCount = document.documentElement.clientWidth < 768 ? 16 : 28;
 const petals = [];
 
 class Petal {
