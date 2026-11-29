@@ -4,9 +4,19 @@ const COLS = 7;
 let guests = [];
 
 // --- Init ---
+// Si llegó desde el correo de "olvidé mi contraseña", muestra el formulario de contraseña nueva
+const cameFromRecovery = /type=recovery/.test(window.location.hash);
+let recoveryMode = cameFromRecovery;
+
+supabase.auth.onAuthStateChange((event) => {
+  if (event === 'PASSWORD_RECOVERY') { recoveryMode = true; showPanel('admin-recovery'); }
+});
+
 (async function initAdmin() {
   const { data: { session } } = await supabase.auth.getSession();
-  if (session?.user) {
+  if (recoveryMode) {
+    showPanel(session?.user ? 'admin-recovery' : 'admin-login');
+  } else if (session?.user) {
     showDashboard();
     loadGuests();
   } else {
@@ -15,15 +25,14 @@ let guests = [];
 })();
 
 // --- UI toggle ---
-function showLogin() {
-  document.getElementById('admin-login')?.classList.remove('hidden');
-  document.getElementById('admin-dashboard')?.classList.add('hidden');
+const PANELS = ['admin-login', 'admin-forgot', 'admin-recovery', 'admin-dashboard'];
+
+function showPanel(id) {
+  PANELS.forEach((p) => document.getElementById(p)?.classList.toggle('hidden', p !== id));
 }
 
-function showDashboard() {
-  document.getElementById('admin-login')?.classList.add('hidden');
-  document.getElementById('admin-dashboard')?.classList.remove('hidden');
-}
+function showLogin() { showPanel('admin-login'); }
+function showDashboard() { showPanel('admin-dashboard'); }
 
 // --- Login ---
 window.handleAdminLogin = async function () {
@@ -39,6 +48,59 @@ window.handleAdminLogin = async function () {
   showDashboard();
   loadGuests();
 };
+
+// --- Olvidé mi contraseña ---
+document.getElementById('forgot-link')?.addEventListener('click', () => {
+  const typed = document.getElementById('admin-email')?.value.trim();
+  if (typed) document.getElementById('forgot-email').value = typed;
+  document.getElementById('forgot-msg')?.classList.add('hidden');
+  showPanel('admin-forgot');
+});
+document.getElementById('forgot-back')?.addEventListener('click', showLogin);
+
+document.getElementById('forgot-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = document.getElementById('forgot-email').value.trim();
+  const msg = document.getElementById('forgot-msg');
+  const submit = document.getElementById('forgot-submit');
+  const say = (text, ok) => {
+    msg.textContent = text;
+    msg.className = `text-xs text-center ${ok ? 'text-green-400' : 'text-red-400'}`;
+  };
+  if (!email) return say('Escribe tu email', false);
+
+  submit.disabled = true;
+  // El enlace del correo vuelve a esta misma página
+  const redirectTo = `${window.location.origin}${window.location.pathname}`;
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+  submit.disabled = false;
+  if (error) return say('No pudimos enviar el correo: ' + error.message, false);
+  say('Si ese email tiene acceso, te enviamos un enlace. Revisa también la carpeta de spam.', true);
+});
+
+document.getElementById('recovery-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const pass = document.getElementById('recovery-pass').value;
+  const pass2 = document.getElementById('recovery-pass2').value;
+  const errorEl = document.getElementById('recovery-error');
+  const submit = document.getElementById('recovery-submit');
+  const fail = (text) => { errorEl.textContent = text; errorEl.classList.remove('hidden'); };
+
+  if (pass.length < 8) return fail('La contraseña debe tener al menos 8 caracteres');
+  if (pass !== pass2) return fail('Las contraseñas no coinciden');
+  errorEl.classList.add('hidden');
+
+  submit.disabled = true;
+  const { error } = await supabase.auth.updateUser({ password: pass });
+  submit.disabled = false;
+  if (error) return fail('Error: ' + error.message);
+
+  recoveryMode = false;
+  history.replaceState(null, '', window.location.pathname);
+  window.mostrarToast?.('Contraseña actualizada');
+  showDashboard();
+  loadGuests();
+});
 
 window.handleAdminLogout = async function () {
   await supabase.auth.signOut();
