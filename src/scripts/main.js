@@ -296,7 +296,7 @@ function showConfirmedView(justSubmitted = false) {
   const open = isRsvpOpen();
   show($('rsvp-edit-btn'), open);
   $('rsvp-confirmed-note').textContent = open
-    ? 'Puedes modificar tu respuesta hasta el 15 de diciembre de 2026.'
+    ? 'Puedes modificar tu respuesta hasta el 10 de diciembre de 2026.'
     : 'El plazo para modificar terminó. Si necesitas cambiar algo, escríbenos directamente.';
 
   show($('rsvp-form'), false);
