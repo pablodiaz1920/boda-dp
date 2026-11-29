@@ -1,6 +1,6 @@
 import { supabase } from '../lib/supabase.js';
 
-const COLS = 9;
+const COLS = 7;
 let guests = [];
 
 // --- Init ---
@@ -129,8 +129,6 @@ function renderGuests(data) {
       <td class="py-3 px-3 text-sm text-center" title="${g.responded_at ? 'Respondió: ' + escHtml(formatDate(g.responded_at)) : ''}">${statusBadge}</td>
       <td class="py-3 px-3 text-sm text-center">${attending}</td>
       <td class="py-3 px-3 text-sm text-center">${seen}</td>
-      <td class="py-3 px-3 text-xs text-stone-400 max-w-[120px] truncate hidden md:table-cell" title="${escHtml(g.food_restrictions || '')}">${cell(g.food_restrictions)}</td>
-      <td class="py-3 px-3 text-xs text-stone-400 max-w-[120px] truncate hidden md:table-cell" title="${escHtml(g.song || '')}">${cell(g.song)}</td>
       <td class="py-3 px-3 text-xs text-stone-400 max-w-[180px] truncate hidden lg:table-cell" title="${escHtml(g.message || '')}">${cell(g.message)}</td>
       <td class="py-3 px-3 text-sm text-center whitespace-nowrap">
         <button type="button" data-action="copy" data-id="${Number(g.id)}" class="text-amber-400 hover:text-amber-300 px-1.5" title="Copiar link"><i class="fa-solid fa-link"></i></button>
@@ -263,14 +261,12 @@ function sendWp(guest) {
 function exportCsv() {
   if (!guests.length) return;
   const status = (s) => (s === 'yes' ? 'Sí' : s === 'no' ? 'No' : 'Pendiente');
-  const header = ['Nombre', 'Pases', 'Estado', 'Asisten', 'Alimentación', 'Canción', 'Mensaje', 'Abrió link', 'Respondió', 'Link'];
+  const header = ['Nombre', 'Pases', 'Estado', 'Asisten', 'Mensaje', 'Abrió link', 'Respondió', 'Link'];
   const rows = guests.map(g => [
     g.name,
     g.passes,
     status(g.rsvp_status),
     g.rsvp_status === 'yes' ? (g.attending ?? g.passes) : 0,
-    g.food_restrictions || '',
-    g.song || '',
     g.message || '',
     formatDate(g.opened_at),
     formatDate(g.responded_at),
