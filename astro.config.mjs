@@ -6,7 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 // https://astro.build/config
 export default defineConfig({
   site: 'https://pablodiaz1920.github.io',
-  base: '/invitaciones-boda-anime/',
+  base: '/boda-dp/',
   vite: {
     plugins: [tailwindcss()]
   }
