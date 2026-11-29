@@ -9,7 +9,7 @@ export interface Props {
 const { title = "Debora & Pablo · 30 de enero de 2027", noindex = false } = Astro.props;
 const site = Astro.site ?? new URL('https://pablodiaz1920.github.io');
 const currentUrl = new URL(Astro.url.pathname, site);
-const ogImage = new URL('/invitaciones-boda-anime/og-image.jpg', site).href;
+const ogImage = new URL('/boda-dp/og-preview.jpg', site).href;
 const description = "Débora & Pablo se casan el 30 de Enero de 2027. Te invitamos a celebrar con nosotros el comienzo de nuestro viaje juntos, en una boda inspirada en la elegancia y la serenidad de Japón.";
 ---
 
@@ -19,7 +19,7 @@ const description = "Débora & Pablo se casan el 30 de Enero de 2027. Te invitam
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
-    <link rel="icon" type="image/jpeg" href="/invitaciones-boda-anime/favicon.jpeg?v=4" />
+    <link rel="icon" type="image/jpeg" href="/boda-dp/favicon.jpeg?v=4" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
