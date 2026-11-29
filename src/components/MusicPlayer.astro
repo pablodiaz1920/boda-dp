@@ -1,0 +1,61 @@
+---
+const src = `${import.meta.env.BASE_URL}cancion.mp3`;
+---
+
+<audio id="bg-music" src={src} loop preload="none"></audio>
+
+<button
+  id="music-toggle"
+  type="button"
+  aria-pressed="false"
+  aria-label="Reproducir música"
+  title="Música"
+  class="fixed left-4 md:left-6 z-30 w-11 h-11 md:w-12 md:h-12 rounded-full bg-wedding-rose text-white shadow-lg border-2 border-white flex items-center justify-center hover:brightness-110 active:scale-95 transition"
+  style="bottom: max(1rem, env(safe-area-inset-bottom));"
+>
+  <i id="music-icon" class="fa-solid fa-music" aria-hidden="true"></i>
+  <!-- Línea que tacha la nota cuando la música está en pausa -->
+  <span id="music-slash" class="absolute h-0.5 w-7 bg-white rotate-45 rounded-full" aria-hidden="true"></span>
+</button>
+
+<script>
+  const audio = document.getElementById('bg-music') as HTMLAudioElement | null;
+  const btn = document.getElementById('music-toggle');
+  const slash = document.getElementById('music-slash');
+  let pausedByUser = false;
+
+  function render() {
+    if (!audio || !btn || !slash) return;
+    const playing = !audio.paused;
+    slash.classList.toggle('hidden', playing);
+    btn.setAttribute('aria-pressed', String(playing));
+    btn.setAttribute('aria-label', playing ? 'Pausar música' : 'Reproducir música');
+  }
+
+  function start() {
+    if (!audio) return;
+    audio.volume = 0.5;
+    audio.play().then(render).catch(render);
+  }
+
+  btn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!audio) return;
+    if (audio.paused) { pausedByUser = false; start(); }
+    else { pausedByUser = true; audio.pause(); render(); }
+  });
+
+  // Los navegadores no permiten audio automático: arranca con el primer toque o tecla
+  const kick = (e: Event) => {
+    if (btn?.contains(e.target as Node)) return;
+    document.removeEventListener('pointerup', kick);
+    document.removeEventListener('keydown', kick);
+    if (!pausedByUser && audio?.paused) start();
+  };
+  document.addEventListener('pointerup', kick);
+  document.addEventListener('keydown', kick);
+
+  audio?.addEventListener('play', render);
+  audio?.addEventListener('pause', render);
+  render();
+</script>
