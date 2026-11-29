@@ -257,13 +257,36 @@ let editingGuest = null;
 const editDialog = document.getElementById('edit-dialog');
 const editError = document.getElementById('edit-error');
 
+// Llena "Personas que asisten" con 1..pases y muestra u oculta el campo según la respuesta
+function fillAttending(selected) {
+  const passes = parseInt(document.getElementById('edit-passes').value, 10);
+  const sel = document.getElementById('edit-attending');
+  const max = Number.isInteger(passes) ? Math.min(Math.max(passes, 1), 20) : 1;
+  sel.innerHTML = Array.from({ length: max }, (_, i) => i + 1)
+    .map((n) => `<option value="${n}">${n} de ${max}</option>`).join('');
+  sel.value = String(Math.min(Math.max(selected || max, 1), max));
+}
+
+function syncAttendingVisibility() {
+  const yes = document.getElementById('edit-status').value === 'yes';
+  document.getElementById('edit-attending-wrap')?.classList.toggle('hidden', !yes);
+}
+
 function openEdit(guest) {
   editingGuest = guest;
   document.getElementById('edit-name').value = guest.name;
   document.getElementById('edit-passes').value = guest.passes;
+  document.getElementById('edit-status').value = guest.rsvp_status || '';
+  fillAttending(guest.rsvp_status === 'yes' ? (guest.attending ?? guest.passes) : guest.passes);
+  syncAttendingVisibility();
   editError?.classList.add('hidden');
   editDialog?.showModal();
 }
+
+document.getElementById('edit-status')?.addEventListener('change', syncAttendingVisibility);
+document.getElementById('edit-passes')?.addEventListener('input', () => {
+  fillAttending(parseInt(document.getElementById('edit-attending').value, 10));
+});
 
 document.getElementById('edit-cancel')?.addEventListener('click', () => editDialog?.close());
 
@@ -277,9 +300,20 @@ document.getElementById('edit-form')?.addEventListener('submit', async (e) => {
   if (!name) return fail('Escribe el nombre del invitado');
   if (!Number.isInteger(passes) || passes < 1 || passes > 20) return fail('Los pases deben ser entre 1 y 20');
 
-  const update = { name, passes };
-  // Si ya confirmó y bajan los pases, no puede quedar con más asistentes que pases
-  if (editingGuest.rsvp_status === 'yes' && (editingGuest.attending ?? passes) > passes) update.attending = passes;
+  const status = document.getElementById('edit-status').value || null;
+  const attending = parseInt(document.getElementById('edit-attending').value, 10);
+  if (status === 'yes' && (!Number.isInteger(attending) || attending < 1 || attending > passes)) {
+    return fail('Las personas que asisten deben ser entre 1 y los pases');
+  }
+
+  const update = {
+    name,
+    passes,
+    rsvp_status: status,
+    attending: status === 'yes' ? attending : status === 'no' ? 0 : null,
+  };
+  // Si el admin registra la respuesta por primera vez, deja constancia de la fecha
+  if (status && !editingGuest.responded_at) update.responded_at = new Date().toISOString();
 
   const saveBtn = document.getElementById('edit-save');
   saveBtn.disabled = true;
