@@ -249,8 +249,6 @@ function showForm() {
   attending.value = String(guestData.attending > 0 ? guestData.attending : passes);
 
   form.querySelectorAll('input[name="rsvp-status"]').forEach(r => { r.checked = r.value === guestData.rsvp_status; });
-  $('rsvp-food').value = guestData.food_restrictions || '';
-  $('rsvp-song').value = guestData.song || '';
   $('rsvp-message').value = guestData.message || '';
   updateConditionalFields();
 
@@ -289,8 +287,6 @@ function showConfirmedView(justSubmitted = false) {
   html += row('Respuesta', going ? '¡Sí asistiré! 🎉' : 'No podré asistir 😢');
   if (going) {
     html += row('Personas', `${data.attending} de ${data.passes}`);
-    html += row('Alimentación', data.food_restrictions || 'Ninguna');
-    html += row('Canción', data.song || 'Ninguna');
   }
   if (data.message) {
     html += `<div class="pt-2 border-t border-stone-200 mt-2"><span class="font-semibold text-stone-500 block mb-1">Mensaje:</span><span class="italic text-sm">${escHtml(data.message)}</span></div>`;
@@ -333,8 +329,8 @@ function showConfirmedView(justSubmitted = false) {
       p_token: guestToken,
       p_status: status,
       p_attending: going ? parseInt($('rsvp-attending').value, 10) : 0,
-      p_food: going ? $('rsvp-food').value.trim() || null : null,
-      p_song: going ? $('rsvp-song').value.trim() || null : null,
+      p_food: null,
+      p_song: null,
       p_message: $('rsvp-message').value.trim() || null,
     };
 
@@ -355,8 +351,6 @@ function showConfirmedView(justSubmitted = false) {
         ...guestData,
         rsvp_status: status,
         attending: payload.p_attending,
-        food_restrictions: payload.p_food,
-        song: payload.p_song,
         message: payload.p_message,
       };
       showBanner(guestData);
