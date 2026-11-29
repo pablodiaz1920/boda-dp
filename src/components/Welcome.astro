@@ -1,0 +1,54 @@
+---
+---
+
+<noscript><style>#welcome { display: none !important; }</style></noscript>
+
+<div
+  id="welcome"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="welcome-title"
+  class="fixed inset-0 z-[70] flex items-center justify-center bg-wedding-bg px-6 text-center transition-opacity duration-700"
+>
+  <div class="max-w-md space-y-6">
+    <p class="text-xs tracking-[0.35em] uppercase font-semibold text-wedding-rose">Nos casamos</p>
+    <h1 id="welcome-title" class="font-title text-wedding-rose text-6xl sm:text-7xl leading-[0.9]">
+      Debora
+      <span class="block font-serif-elegant italic font-light text-wedding-gold text-4xl leading-none my-1">&</span>
+      Pablo
+    </h1>
+    <div class="ornament" aria-hidden="true"><i class="fa-solid fa-heart text-xs"></i></div>
+    <p class="font-serif-elegant italic text-lg text-stone-700">30 de enero de 2027</p>
+    <button
+      id="welcome-open"
+      type="button"
+      class="bg-wedding-rose text-white hover:brightness-110 active:scale-95 transition shadow-lg px-8 py-3.5 rounded-full font-bold uppercase tracking-wider text-xs md:text-sm inline-flex items-center gap-2"
+    >
+      <i class="fa-solid fa-envelope-open-text" aria-hidden="true"></i>
+      <span>Abrir invitación</span>
+    </button>
+    <p class="text-[11px] text-stone-500">Esta invitación tiene música de fondo ♪</p>
+  </div>
+</div>
+
+<script>
+  const overlay = document.getElementById('welcome');
+  const openBtn = document.getElementById('welcome-open');
+
+  if (overlay && openBtn) {
+    document.body.style.overflow = 'hidden';
+    openBtn.focus({ preventScroll: true });
+
+    openBtn.addEventListener('click', () => {
+      // Este toque es el permiso que el navegador necesita para reproducir audio
+      const audio = document.getElementById('bg-music') as HTMLAudioElement | null;
+      if (audio) {
+        audio.volume = 0.5;
+        audio.play().catch(() => {});
+      }
+      document.body.style.overflow = '';
+      overlay.classList.add('opacity-0', 'pointer-events-none');
+      setTimeout(() => overlay.remove(), 800);
+    });
+  }
+</script>
