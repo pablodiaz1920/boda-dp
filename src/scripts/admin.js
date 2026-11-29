@@ -135,6 +135,7 @@ function renderGuests(data) {
       <td class="py-3 px-3 text-sm text-center whitespace-nowrap">
         <button type="button" data-action="copy" data-id="${Number(g.id)}" class="text-amber-400 hover:text-amber-300 px-1.5" title="Copiar link"><i class="fa-solid fa-link"></i></button>
         <button type="button" data-action="whatsapp" data-id="${Number(g.id)}" class="text-green-400 hover:text-green-300 px-1.5" title="Enviar WhatsApp"><i class="fa-brands fa-whatsapp"></i></button>
+        <button type="button" data-action="edit" data-id="${Number(g.id)}" class="text-sky-400 hover:text-sky-300 px-1.5" title="Editar"><i class="fa-solid fa-pen"></i></button>
         <button type="button" data-action="delete" data-id="${Number(g.id)}" class="text-red-400 hover:text-red-300 px-1.5" title="Eliminar"><i class="fa-solid fa-trash-can"></i></button>
       </td>
     </tr>`;
@@ -149,6 +150,7 @@ document.getElementById('guests-table-body')?.addEventListener('click', (e) => {
   if (!guest) return;
   if (btn.dataset.action === 'copy') copyLink(guest);
   else if (btn.dataset.action === 'whatsapp') sendWp(guest);
+  else if (btn.dataset.action === 'edit') openEdit(guest);
   else if (btn.dataset.action === 'delete') deleteGuest(guest);
 });
 
@@ -189,6 +191,47 @@ window.addGuest = async function () {
     }, 800);
   }
 };
+
+// --- Edit guest ---
+let editingGuest = null;
+const editDialog = document.getElementById('edit-dialog');
+const editError = document.getElementById('edit-error');
+
+function openEdit(guest) {
+  editingGuest = guest;
+  document.getElementById('edit-name').value = guest.name;
+  document.getElementById('edit-passes').value = guest.passes;
+  editError?.classList.add('hidden');
+  editDialog?.showModal();
+}
+
+document.getElementById('edit-cancel')?.addEventListener('click', () => editDialog?.close());
+
+document.getElementById('edit-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!editingGuest) return;
+  const name = document.getElementById('edit-name').value.trim();
+  const passes = parseInt(document.getElementById('edit-passes').value, 10);
+  const fail = (msg) => { editError.textContent = msg; editError.classList.remove('hidden'); };
+
+  if (!name) return fail('Escribe el nombre del invitado');
+  if (!Number.isInteger(passes) || passes < 1 || passes > 20) return fail('Los pases deben ser entre 1 y 20');
+
+  const update = { name, passes };
+  // Si ya confirmó y bajan los pases, no puede quedar con más asistentes que pases
+  if (editingGuest.rsvp_status === 'yes' && (editingGuest.attending ?? passes) > passes) update.attending = passes;
+
+  const saveBtn = document.getElementById('edit-save');
+  saveBtn.disabled = true;
+  const { error } = await supabase.from('guests').update(update).eq('id', editingGuest.id);
+  saveBtn.disabled = false;
+  if (error) return fail('Error: ' + error.message);
+
+  editDialog.close();
+  editingGuest = null;
+  window.mostrarToast?.('Invitado actualizado');
+  loadGuests();
+});
 
 // --- Delete guest ---
 async function deleteGuest(guest) {
