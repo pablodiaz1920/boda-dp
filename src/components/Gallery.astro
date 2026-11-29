@@ -33,18 +33,18 @@ const fullSize = await Promise.all(
   <div class="text-center max-w-2xl mx-auto mb-10 md:mb-16 space-y-3">
     <h2 class="anim-fade-in-up font-title text-2xl sm:text-3xl md:text-4xl text-wedding-rose">Nuestros Recuerdos</h2>
     <div class="h-1 w-24 bg-wedding-gold mx-auto rounded-full"></div>
-    <p class="anim-fade-in-up text-stone-600 font-serif-elegant text-sm md:text-base italic">Instantes que guardamos como postales de un viaje que apenas comienza.</p>
-    <p class="text-xs text-stone-500"><i class="fa-solid fa-expand mr-1" aria-hidden="true"></i>Toca cualquier foto para verla en pantalla completa</p>
+    <p class="anim-fade-in-up text-stone-600 font-serif-elegant text-xl md:text-base italic">Instantes que guardamos como postales de un viaje que apenas comienza.</p>
+    <p class="text-sm md:text-xs text-stone-500"><i class="fa-solid fa-expand mr-1" aria-hidden="true"></i>Toca cualquier foto para verla en pantalla completa</p>
   </div>
 
   <!-- Cinta de película animada -->
-  <div class="anim-fade-in-up relative -mx-4 md:-mx-6 mb-12 md:mb-16 overflow-hidden bg-stone-950 py-4 border-y-4 border-rose-800/40 marquee">
+  <div class="anim-fade-in-up relative -mx-4 md:-mx-6 mb-12 md:mb-16 overflow-hidden bg-stone-950 py-5 md:py-4 border-y-4 border-rose-800/40 marquee">
     <div class="marquee-track flex w-max will-change-transform">
       {[0, 1].map((copy) => (
         <div class="flex gap-3 pr-3" aria-hidden={copy === 1 ? 'true' : undefined}>
           {photos.map((photo, i) => (
             <button type="button" class="gallery-open shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-gold-light cursor-zoom-in" data-index={i} tabindex={copy === 1 ? -1 : undefined} aria-label={`Ver "${photo.caption}" en pantalla completa`}>
-              <Image src={photo.src} alt="" height={224} quality={70} class="h-20 md:h-28 w-auto rounded-lg object-cover border-2 border-gold-light/40 shadow-lg" loading="lazy" decoding="async" />
+              <Image src={photo.src} alt="" height={400} quality={70} class="h-44 md:h-28 w-auto rounded-lg object-cover border-2 border-gold-light/40 shadow-lg" loading="lazy" decoding="async" />
             </button>
           ))}
         </div>
