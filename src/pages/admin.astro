@@ -41,8 +41,52 @@ import Layout from '../layouts/Layout.astro';
             <button onclick="handleAdminLogin()" class="w-full bg-amber-500 hover:bg-amber-600 text-stone-950 font-bold uppercase tracking-wider text-sm py-3 rounded-xl transition">
               <i class="fa-solid fa-key mr-2"></i>Ingresar
             </button>
+            <button id="forgot-link" type="button" class="block w-full text-center text-xs text-stone-400 hover:text-amber-400 transition">¿Olvidaste tu contraseña?</button>
           </div>
         </div>
+      </div>
+
+      <!-- Recuperar contraseña: pedir el enlace -->
+      <div id="admin-forgot" class="hidden max-w-md mx-auto mt-16">
+        <form id="forgot-form" class="bg-stone-900 rounded-2xl p-8 border border-stone-700 shadow-xl space-y-4" novalidate>
+          <div class="text-center">
+            <div class="w-16 h-16 bg-amber-500/20 text-amber-400 rounded-full flex items-center justify-center text-2xl mx-auto mb-4">
+              <i class="fa-solid fa-envelope"></i>
+            </div>
+            <h2 class="font-title text-lg text-white">Recuperar contraseña</h2>
+            <p class="text-xs text-stone-400 mt-1">Te enviaremos un enlace para elegir una contraseña nueva</p>
+          </div>
+          <div>
+            <label for="forgot-email" class="block text-[10px] uppercase font-bold text-stone-400 mb-1.5 tracking-wider">Email</label>
+            <input type="email" id="forgot-email" autocomplete="email" placeholder="tu@email.com" class="w-full bg-stone-800 border border-stone-600 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-500 text-white placeholder-stone-500 transition" />
+          </div>
+          <div id="forgot-msg" class="hidden text-xs text-center" role="status"></div>
+          <button id="forgot-submit" type="submit" class="w-full bg-amber-500 hover:bg-amber-600 disabled:opacity-60 text-stone-950 font-bold uppercase tracking-wider text-sm py-3 rounded-xl transition">Enviar enlace</button>
+          <button id="forgot-back" type="button" class="block w-full text-center text-xs text-stone-400 hover:text-amber-400 transition">Volver a iniciar sesión</button>
+        </form>
+      </div>
+
+      <!-- Recuperar contraseña: elegir la nueva (llega desde el correo) -->
+      <div id="admin-recovery" class="hidden max-w-md mx-auto mt-16">
+        <form id="recovery-form" class="bg-stone-900 rounded-2xl p-8 border border-stone-700 shadow-xl space-y-4" novalidate>
+          <div class="text-center">
+            <div class="w-16 h-16 bg-amber-500/20 text-amber-400 rounded-full flex items-center justify-center text-2xl mx-auto mb-4">
+              <i class="fa-solid fa-lock"></i>
+            </div>
+            <h2 class="font-title text-lg text-white">Nueva contraseña</h2>
+            <p class="text-xs text-stone-400 mt-1">Elige una contraseña de al menos 8 caracteres</p>
+          </div>
+          <div>
+            <label for="recovery-pass" class="block text-[10px] uppercase font-bold text-stone-400 mb-1.5 tracking-wider">Contraseña nueva</label>
+            <input type="password" id="recovery-pass" autocomplete="new-password" minlength="8" class="w-full bg-stone-800 border border-stone-600 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-500 text-white placeholder-stone-500 transition" />
+          </div>
+          <div>
+            <label for="recovery-pass2" class="block text-[10px] uppercase font-bold text-stone-400 mb-1.5 tracking-wider">Repite la contraseña</label>
+            <input type="password" id="recovery-pass2" autocomplete="new-password" minlength="8" class="w-full bg-stone-800 border border-stone-600 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-amber-500 text-white placeholder-stone-500 transition" />
+          </div>
+          <div id="recovery-error" class="hidden text-red-400 text-xs text-center" role="alert"></div>
+          <button id="recovery-submit" type="submit" class="w-full bg-amber-500 hover:bg-amber-600 disabled:opacity-60 text-stone-950 font-bold uppercase tracking-wider text-sm py-3 rounded-xl transition">Guardar contraseña</button>
+        </form>
       </div>
 
       <!-- Dashboard -->
