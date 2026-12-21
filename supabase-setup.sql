@@ -84,11 +84,11 @@ CREATE POLICY "admin_all" ON public.guests
   USING (public.is_admin())
   WITH CHECK (public.is_admin());
 
--- 4. Fecha límite para confirmar (10 dic 2026, fin del día, hora de RD) --
+-- 4. Fecha límite para confirmar (10 ene 2027, fin del día, hora de RD) --
 CREATE OR REPLACE FUNCTION public.rsvp_deadline()
 RETURNS TIMESTAMPTZ
 LANGUAGE sql IMMUTABLE
-AS $$ SELECT TIMESTAMPTZ '2026-12-11 00:00:00-04'; $$;
+AS $$ SELECT TIMESTAMPTZ '2027-01-11 00:00:00-04'; $$;
 
 -- 5. Funciones públicas para el invitado --------------------------------
 
